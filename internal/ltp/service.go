@@ -14,11 +14,11 @@ type Service interface {
 }
 
 type service struct {
-	cache        *cache.MemoryCache
+	cache        cache.Cache
 	krakenClient kraken.Client
 }
 
-func NewService(c *cache.MemoryCache, k kraken.Client) Service {
+func NewService(c cache.Cache, k kraken.Client) Service {
 	return &service{
 		cache:        c,
 		krakenClient: k,

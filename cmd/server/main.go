@@ -16,8 +16,24 @@ import (
 func main() {
 	cfg := config.FromEnv()
 
+	// Try Redis first, fallback to memory cache
+	var c cache.Cache
+	redisCache, err := cache.NewRedisCache(
+		cfg.RedisHost,
+		cfg.RedisPort,
+		cfg.RedisPassword,
+		cfg.RedisDB,
+		cfg.CacheTTL,
+	)
+	if err != nil {
+		log.Printf("Redis connection failed: %v, falling back to memory cache", err)
+		c = cache.NewMemoryCache(cfg.CacheTTL)
+	} else {
+		log.Printf("Using Redis cache at %s:%s", cfg.RedisHost, cfg.RedisPort)
+		c = redisCache
+	}
+
 	// Wire dependencies
-	c := cache.NewMemoryCache(cfg.CacheTTL)
 	k := kraken.NewRealClient(cfg.HTTPTimeout)
 	svc := ltp.NewService(c, k)
 	ltpHandler := handlers.NewLTPHandler(svc)
